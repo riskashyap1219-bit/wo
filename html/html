@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priya's Ultimate Challenge ❤️</title>
+    <style>
+        :root {
+            --primary: #ff3385; 
+            --secondary: #8e44ad;
+            --bg: #fff0f5;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; }
+        #quiz-container { background: white; width: 100%; max-width: 650px; padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(255, 51, 133, 0.2); border: 3px solid #ffb3d1; }
+        h1 { color: var(--primary); text-align: center; font-size: 1.7rem; margin-bottom: 5px; text-shadow: 1px 1px 2px #eee; }
+        .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 15px; color: #b01e5a; background: #ffe4ef; padding: 12px; border-radius: 15px; border: 1px dashed var(--primary); }
+        .question-text { font-size: 1.25rem; font-weight: 600; color: #444; margin-bottom: 20px; display: block; line-height: 1.5; }
+        .option-btn { display: block; width: 100%; padding: 14px; margin: 10px 0; border: 2px solid #f8bbd0; border-radius: 15px; background: #fff; cursor: pointer; transition: 0.3s; font-size: 1rem; text-align: left; font-weight: 500; }
+        .option-btn:hover { background: #fff0f6; border-color: var(--primary); transform: translateX(5px); }
+        .correct { background: #2ecc71 !important; color: white; border-color: #27ae60; }
+        .wrong { background: #e74c3c !important; color: white; border-color: #c0392b; }
+        #next-btn { display: none; width: 100%; padding: 16px; background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; border-radius: 15px; cursor: pointer; font-size: 1.1rem; font-weight: bold; margin-top: 15px; box-shadow: 0 5px 15px rgba(255, 51, 133, 0.3); }
+        
+        /* Last Page Magic */
+        #result-screen { text-align: center; display: none; animation: fadeIn 0.5s; }
+        .score-box { background: linear-gradient(to bottom, #fff, #ffe4ef); padding: 30px; border-radius: 20px; border: 2px solid var(--primary); }
+        .score-circle { width: 110px; height: 110px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 2.5rem; font-weight: bold; box-shadow: 0 0 20px rgba(255, 51, 133, 0.4); }
+        .title-text { font-size: 1.8rem; color: var(--secondary); font-weight: 900; margin: 15px 0; }
+        .romantic-msg { font-size: 1.1rem; color: #555; line-height: 1.6; margin-bottom: 25px; font-style: italic; }
+        
+        .progress-bar { height: 10px; background: #f0f0f0; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
+        #progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1 id="header-text">Master Exam for My Queen 👑</h1>
+    
+    <div id="quiz-box">
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <div class="stats">
+            <span>Sawaal No: <span id="q-num">1</span> / 105</span>
+            <span>Score: <span id="score">0</span></span>
+        </div>
+        
+        <div id="question-box">
+            <span class="question-text" id="question">Loading your challenge...</span>
+            <div id="options-container"></div>
+        </div>
+        
+        <button id="next-btn" onclick="nextQuestion()">Agla Sawaal (Dhyan Se!) 💖</button>
+    </div>
+
+    <div id="result-screen">
+        <div class="score-box">
+            <h2 style="color: var(--primary);">Exam Result 🏁</h2>
+            <div class="score-circle" id="final-score-circle">0</div>
+            <div class="title-text" id="user-title">Title...</div>
+            <p class="romantic-msg" id="feedback"></p>
+            <p style="font-size: 0.8rem; color: #999; margin-bottom: 20px;">Ab jaldi se screenshot bhej kar meri taareef karo! 😎</p>
+            <button onclick="location.reload()" style="padding: 12px 25px; cursor:pointer; border-radius: 50px; border:none; background: var(--secondary); color:white; font-weight: bold;">Dobara Try Karein? 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "शीत युद्ध का अंत कब हुआ?", a: "1991", options: ["1989", "1991", "1993", "1945"] },
+        { q: "नाटो (NATO) की स्थापना किस वर्ष हुई?", a: "1949", options: ["1945", "1949", "1955", "1961"] },
+        { q: "क्यूबा मिसाइल संकट किस वर्ष हुआ था?", a: "1962", options: ["1960", "1962", "1965", "1971"] },
+        { q: "सोवियत संघ के अंतिम राष्ट्रपति कौन थे?", a: "मिखाइल गोर्बाचेव", options: ["बोरिस येल्तसिन", "व्लादिमीर पुतिन", "मिखाइल गोर्बाचेव", "जोसेफ स्टालिन"] },
+        { q: "बर्लिन की दीवार कब गिराई गई?", a: "1989", options: ["1985", "1989", "1991", "1961"] },
+        { q: "शॉक थेरेपी क्या थी?", a: "आर्थिक मॉडल", options: ["एक बीमारी", "आर्थिक मॉडल", "सैन्य हमला", "राजनीतिक पार्टी"] },
+        { q: "आसियान (ASEAN) का मुख्यालय कहाँ है?", a: "जकार्ता", options: ["बैंकॉक", "मनीला", "जकार्ता", "सिंगापुर"] },
+        { q: "यूरोपीय संघ की स्थापना कब हुई?", a: "1992", options: ["1990", "1992", "1995", "1945"] },
+        { q: "चीन ने 'मुक्त द्वार' (Open Door) की नीति कब अपनाई?", a: "1978", options: ["1949", "1972", "1978", "1990"] },
+        { q: "दक्षिण एशिया में किस देश ने सबसे पहले अर्थव्यवस्था का उदारीकरण किया?", a: "श्रीलंका", options: ["भारत", "पाकिस्तान", "श्रीलंका", "नेपाल"] },
+        { q: "भारत के पहले चुनाव आयुक्त कौन थे?", a: "सुकुमार सेन", options: ["डॉ. अंबेडकर", "सुकुमार सेन", "टी.एन. शेषन", "सरदार पटेल"] },
+        { q: "पंचवर्षीय योजना का विचार कहाँ से लिया गया?", a: "सोवियत संघ", options: ["अमेरिका", "ब्रिटेन", "फ्रांस", "सोवियत संघ"] },
+        { q: "‘गरीबी हटाओ’ का नारा किसने दिया था?", a: "इंदिरा गांधी", options: ["नेहरू", "इंदिरा गांधी", "शास्त्री", "राजीव गांधी"] },
+        { q: "भारत ने पहला परमाणु परीक्षण कब किया?", a: "1974", options: ["1962", "1971", "1974", "1998"] },
+        { q: "संपूर्ण क्रांति का आह्वान किसने किया?", a: "जयप्रकाश नारायण", options: ["जयप्रकाश नारायण", "विनोबा भावे", "लोहिया", "मोरारजी देसाई"] },
+        { q: "चिपको आंदोलन की शुरुआत कहाँ हुई?", a: "उत्तराखंड", options: ["झारखंड", "बिहार", "उत्तराखंड", "हिमाचल"] },
+        { q: "मंडल आयोग की रिपोर्ट किस वर्ष लागू हुई?", a: "1990", options: ["1980", "1989", "1990", "1992"] },
+        { q: "ताशकंद समझौता किनके बीच हुआ?", a: "भारत-पाकिस्तान", options: ["भारत-चीन", "भारत-पाकिस्तान", "भारत-रूस", "भारत-नेपाल"] },
+        { q: "सूचना का अधिकार (RTI) कब लागू हुआ?", a: "2005", options: ["2002", "2005", "2008", "2010"] },
+        { q: "योजना आयोग की जगह कौन सा नया आयोग बना?", a: "नीति आयोग", options: ["विकास आयोग", "वित्त आयोग", "नीति आयोग", "चुनाव आयोग"] },
+        { q: "UN (संयुक्त राष्ट्र) की स्थापना कब हुई?", a: "24 अक्टूबर 1945", options: ["24 अक्टूबर 1945", "10 दिसंबर 1948", "15 अगस्त 1947", "1 जनवरी 1945"] },
+        { q: "सुरक्षा परिषद के स्थायी सदस्य कितने हैं?", a: "5", options: ["5", "10", "15", "7"] },
+        { q: "अंतर्राष्ट्रीय न्यायालय का हेड ऑफिस कहाँ है?", a: "हेग", options: ["पेरिस", "न्यूयॉर्क", "जिनेवा", "हेग"] },
+        { q: "रियो पृथ्वी सम्मेलन (1992) का मुख्य मुद्दा क्या था?", a: "पर्यावरण और विकास", options: ["आतंकवाद", "हथियारों की होड़", "पर्यावरण और विकास", "गरीबी"] },
+        { q: "श्वेत क्रांति (White Revolution) का संबंध किससे है?", a: "दूध", options: ["चावल", "दूध", "मछली", "कपास"] },
+        { q: "नीति आयोग का अध्यक्ष कौन होता है?", a: "प्रधानमंत्री", options: ["राष्ट्रपति", "प्रधानमंत्री", "वित्त मंत्री", "RBI गवर्नर"] },
+        { q: "भारत की विदेश नीति के जनक कौन थे?", a: "नेहरू", options: ["गांधी", "नेहरू", "पटेल", "शास्त्री"] },
+        { q: "पंचशील सिद्धांत किसने पेश किए?", a: "नेहरू", options: ["नेहरू", "शास्त्री", "इंदिरा गांधी", "वाजपेयी"] },
+        { q: "भारत-चीन युद्ध कब हुआ?", a: "1962", options: ["1960", "1962", "1965", "1971"] },
+        { q: "ताशकंद समझौता किस वर्ष हुआ?", a: "1966", options: ["1965", "1966", "1971", "1972"] },
+        { q: "जय जवान जय किसान का नारा किसने दिया?", a: "शास्त्री", options: ["नेहरू", "शास्त्री", "इंदिरा गांधी", "भगत सिंह"] },
+        { q: "कांग्रेस का पहला बड़ा विभाजन कब हुआ?", a: "1969", options: ["1967", "1969", "1971", "1977"] },
+        { q: "देश में नेशनल इमरजेंसी (आपातकाल) कब लगा?", a: "1975", options: ["1971", "1974", "1975", "1977"] },
+        { q: "जनता पार्टी की सरकार पहली बार कब बनी?", a: "1977", options: ["1977", "1980", "1989", "1996"] },
+        { q: "आपातकाल के समय राष्ट्रपति कौन थे?", a: "फखरुद्दीन अली अहमद", options: ["वी.वी. गिरी", "जाकिर हुसैन", "फखरुद्दीन अली अहमद", "संजीवा रेड्डी"] },
+        { q: "मंडल आयोग किस PM के समय बना?", a: "मोरारजी देसाई", options: ["इंदिरा गांधी", "मोरारजी देसाई", "वी.पी. सिंह", "राजीव गांधी"] },
+        { q: "BSP (बहुजन समाज पार्टी) के फाउंडर कौन थे?", a: "कांशीराम", options: ["मायावती", "कांशीराम", "अंबेडकर", "अखिलेश"] },
+        { q: "नई आर्थिक नीति (LPG) कब शुरू हुई?", a: "1991", options: ["1985", "1990", "1991", "1996"] },
+        { q: "गोधरा कांड किस राज्य में हुआ था?", a: "गुजरात", options: ["यूपी", "गुजरात", "महाराष्ट्र", "बिहार"] },
+        { q: "द्वितीय पंचवर्षीय योजना के मुख्य वास्तुकार कौन थे?", a: "पी.सी. महालनोबिस", options: ["के.एन. राज", "नेहरू", "पी.सी. महालनोबिस", "अमर्त्य सेन"] },
+        { q: "‘मिल्क मैन ऑफ इंडिया’ किन्हें कहते हैं?", a: "वर्गीज कुरियन", options: ["स्वामीनाथन", "वर्गीज कुरियन", "बाबा आम्टे", "रतन टाटा"] },
+        { q: "शिमला समझौता (1972) पर किसने साइन किए?", a: "इंदिरा गांधी और भुट्टो", options: ["नेहरू और जिन्ना", "शास्त्री और अयूब", "इंदिरा गांधी और भुट्टो", "वाजपेयी और मुशर्रफ"] },
+        { q: "1974 की मशहूर रेल हड़ताल के लीडर कौन थे?", a: "जॉर्ज फर्नांडिस", options: ["जेपी नारायण", "जॉर्ज फर्नांडिस", "मोरारजी देसाई", "ज्योति बसु"] },
+        { q: "सूचना का अधिकार कानून कब पास हुआ?", a: "2005", options: ["2004", "2005", "2006", "2009"] },
+        { q: "भारत की पहली महिला स्वास्थ्य मंत्री कौन थीं?", a: "राजकुमारी अमृत कौर", options: ["सरोजिनी नायडू", "इंदिरा गांधी", "राजकुमारी अमृत कौर", "सुषमा स्वराज"] },
+        { q: "अकाली दल कहाँ की मुख्य पार्टी है?", a: "पंजाब", options: ["हरियाणा", "पंजाब", "राजस्थान", "दिल्ली"] },
+        { q: "प्रथम पंचवर्षीय योजना का मेन फोकस क्या था?", a: "कृषि", options: ["उद्योग", "कृषि", "शिक्षा", "गरीबी"] },
+        { q: "भारत की परमाणु नीति का बेस क्या है?", a: "No First Use", options: ["First Strike", "No First Use", "Total Ban", "No Policy"] },
+        { q: "‘ऑपरेशन फ्लड’ किससे जुड़ा है?", a: "दुग्ध उत्पादन", options: ["बाढ़", "मछली", "दुग्ध उत्पादन", "गेंहू"] },
+        { q: "कांग्रेस सिंडिकेट का मतलब क्या था?", a: "पुराने प्रभावशाली नेता", options: ["छात्र नेता", "पुराने प्रभावशाली नेता", "विपक्षी नेता", "कम्युनिस्ट"] },
+        { q: "आपातकाल के दौरान ‘लोकनायक’ किसे कहा गया?", a: "जयप्रकाश नारायण", options: ["जेपी नारायण", "अटल बिहारी", "शास्त्री", "चरण सिंह"] },
+        { q: "बाबरी मस्जिद विध्वंस की घटना कब हुई?", a: "1992", options: ["1990", "1992", "1995", "2002"] },
+        { q: "भारत में वैश्वीकरण (Globalization) कब शुरू हुआ?", a: "1991", options: ["1980", "1991", "2000", "2014"] },
+        { q: "‘नर्मदा बचाओ आंदोलन’ की लीडर कौन हैं?", a: "मेधा पाटकर", options: ["अरुंधति रॉय", "मेधा पाटकर", "किरण बेदी", "सोनिया गांधी"] },
+        { q: "USSR के विघटन के बाद दुनिया कैसी हो गई?", a: "एकध्रुवीय", options: ["द्विध्रुवीय", "बहुध्रुवीय", "एकध्रुवीय", "गुटनिरपेक्ष"] },
+        { q: "चीन में ‘खुले द्वार की नीति’ किसने शुरू की?", a: "देंग शियाओपेंग", options: ["माओ", "देंग शियाओपेंग", "शी जिनपिंग", "चाऊ एन लाई"] },
+        { q: "सार्क (SAARC) में कितने मेंबर हैं?", a: "8", options: ["5", "7", "8", "10"] },
+        { q: "नेपाल में राजतंत्र कब पूरी तरह खत्म हुआ?", a: "2008", options: ["2005", "2006", "2008", "2010"] },
+        { q: "UN के पहले सेक्रेटरी जनरल कौन थे?", a: "ट्राइग्वी ली", options: ["यू ठाँट", "ट्राइग्वी ली", "कोफी अन्नान", "बान की मून"] },
+        { q: "एमनेस्टी इंटरनेशनल का काम क्या है?", a: "मानवाधिकार", options: ["पर्यावरण", "मानवाधिकार", "व्यापार", "खेल"] },
+        { q: "रियो पृथ्वी सम्मेलन में कितने देशों ने भाग लिया?", a: "172", options: ["100", "150", "172", "193"] },
+        { q: "कारगिल युद्ध कब हुआ था?", a: "1999", options: ["1971", "1984", "1999", "2001"] },
+        { q: "भारत में पहले चुनाव का दौर कब चला?", a: "1951-52", options: ["1947", "1950", "1951-52", "1955"] },
+        { q: "शॉक थेरेपी से रूसी करेंसी ‘रूबल’ पर क्या असर पड़ा?", a: "भारी गिरावट", options: ["मजबूत हुई", "भारी गिरावट", "कोई असर नहीं", "बदल दी गई"] },
+        { q: "गुटनिरपेक्षता (NAM) का पहला सम्मेलन कहाँ हुआ?", a: "बेलग्रेड", options: ["नई दिल्ली", "बेलग्रेड", "काहिरा", "बांडुंग"] },
+        { q: "इंदिरा गांधी की हत्या कब हुई?", a: "1984", options: ["1980", "1984", "1989", "1991"] },
+        { q: "DMK पार्टी का प्रभाव किस राज्य में है?", a: "तमिलनाडु", options: ["केरल", "आंध्र", "तमिलनाडु", "कर्नाटक"] },
+        { q: "संविधान की आत्मा किसे कहते हैं?", a: "प्रस्तावना", options: ["अधिकार", "प्रस्तावना", "कर्तव्य", "अनुच्छेद 370"] },
+        { q: "‘गरीबी हटाओ’ का नारा किस साल के चुनाव में गूँजा?", a: "1971", options: ["1967", "1971", "1977", "1980"] },
+        { q: "आपातकाल के बाद 'आंतरिक अशांति' को बदलकर क्या किया गया?", a: "सशस्त्र विद्रोह", options: ["युद्ध", "सशस्त्र विद्रोह", "दंगे", "आंदोलन"] },
+        { q: "मिसाइल संकट के वक्त सोवियत संघ के नेता कौन थे?", a: "निकिता ख्रुश्चेव", options: ["स्टालिन", "निकिता ख्रुश्चेव", "ब्रेझनेव", "पुतिन"] },
+        { q: "भारत के पहले गृह मंत्री कौन थे?", a: "सरदार पटेल", options: ["पटेल", "शास्त्री", "आजाद", "जगजीवन राम"] },
+        { q: "अकाली दल कब बना था?", a: "1920", options: ["1920", "1947", "1966", "1984"] },
+        { q: "यूरोपीय संघ के झंडे में सितारों का रंग क्या है?", a: "सुनहरा (Golden)", options: ["सफ़ेद", "लाल", "सुनहरा (Golden)", "नीला"] },
+        { q: "‘लुक ईस्ट’ पॉलिसी किस साल शुरू हुई?", a: "1991", options: ["1985", "1991", "1996", "2014"] },
+        { q: "UN के मौजूदा सेक्रेटरी जनरल एंटोनियो गुटेरेस कहाँ के हैं?", a: "पुर्तगाल", options: ["ब्राजील", "पुर्तगाल", "स्पेन", "फ्रांस"] },
+        { q: "‘ऑपरेशन इराकी फ्रीडम’ कब हुआ?", a: "2003", options: ["1991", "2001", "2003", "2011"] },
+        { q: "चीन के साथ सीमा विवाद मुख्य रूप से किन क्षेत्रों में है?", a: "लद्दाख और अरुणाचल", options: ["सिक्किम", "लद्दाख और अरुणाचल", "उत्तराखंड", "पंजाब"] },
+        { q: "साझा संपत्ति संसाधन क्या है?", a: "चारागाह/नदी", options: ["प्राइवेट प्लॉट", "चारागाह/नदी", "अपना घर", "मोबाइल"] },
+        { q: "18वाँ गुटनिरपेक्ष सम्मेलन कहाँ हुआ?", a: "बाकू", options: ["नई दिल्ली", "हवाना", "बाकू", "कोलंबो"] },
+        { q: "भारत-पाक के बीच LoC कब तय हुई?", a: "1972", options: ["1947", "1965", "1972", "1999"] },
+        { q: "‘पेरेस्त्रोइका’ का मतलब क्या है?", a: "पुनर्गठन", options: ["आजादी", "पुनर्गठन", "शांति", "विद्रोह"] },
+        { q: "RTI आंदोलन की शुरुआत किस राज्य से हुई?", a: "राजस्थान", options: ["बिहार", "राजस्थान", "दिल्ली", "गुजरात"] },
+        { q: "WW2 के बाद कौन सी दो महाशक्तियां थीं?", a: "USA & USSR", options: ["USA & UK", "USA & USSR", "USSR & China", "Germany & Japan"] },
+        { q: "बोडोलैंड विवाद किस राज्य में है?", a: "असम", options: ["असम", "नागालैंड", "मणिपुर", "मिजोरम"] },
+        { q: "वर्ल्ड बैंक कब बना?", a: "1944", options: ["1944", "1945", "1950", "1960"] },
+        { q: "आसियान विजन 2020 का लक्ष्य क्या था?", a: "बाहरी दुनिया से जुड़ना", options: ["युद्ध जीतना", "बाहरी दुनिया से जुड़ना", "करेंसी बदलना", "वीजा खत्म करना"] },
+        { q: "अटलांटिक चार्टर किनके बीच हुआ?", a: "रूजवेल्ट-चर्चिल", options: ["नेहरू-पटेल", "रूजवेल्ट-चर्चिल", "गांधी-जिन्ना", "स्टालिन-हिटलर"] },
+        { q: "मंडल आयोग के मुखिया कौन थे?", a: "बी.पी. मंडल", options: ["बी.पी. मंडल", "वी.पी. सिंह", "मंडल पांडे", "जगजीवन राम"] },
+        { q: "परमाणु ऊर्जा की निगरानी कौन करता है?", a: "IAEA", options: ["UNICEF", "IAEA", "Interpol", "WHO"] },
+        { q: "भारत का 'नियोजित विकास' मॉडल कहाँ से प्रेरित था?", a: "USSR", options: ["USA", "USSR", "UK", "Japan"] },
+        { q: "बाल्टिक देश कौन से हैं?", a: "एस्टोनिया-लातविया-लिथुआनिया", options: ["रूस-यूक्रेन", "पोलैंड-हंगरी", "एस्टोनिया-लातविया-लिथुआनिया", "नार्वे-स्वीडन"] },
+        { q: "संविधान को कब अपनाया (Adopt) किया गया?", a: "26 Nov 1949", options: ["26 Jan 1950", "15 Aug 1947", "26 Nov 1949", "30 Jan 1948"] },
+        { q: "NDC की स्थापना कब हुई?", a: "1952", options: ["1950", "1952", "1955", "1960"] },
+        { q: "प्रेस सेंसरशिप कब लगाई गई थी?", a: "1975 आपातकाल", options: ["1962 युद्ध", "1975 आपातकाल", "1999 कारगिल", "कभी नहीं"] },
+        { q: "पहला गैर-कांग्रेसी PM कौन बना?", a: "मोरारजी देसाई", options: ["वाजपेयी", "चरण सिंह", "मोरारजी देसाई", "वी.पी. सिंह"] },
+        { q: "WSF का मतलब क्या है?", a: "World Social Forum", options: ["World Steel Forum", "World Social Forum", "World Security Federation", "Water Social Fund"] },
+        { q: "आधुनिक चीन का पिता किसे कहते हैं?", a: "सन यात-सेन", options: ["माओ", "सन यात-सेन", "शी जिनपिंग", "चाऊ एन लाई"] },
+        { q: "भारत-रूस 20 साल की दोस्ती की संधि कब हुई?", a: "1971", options: ["1962", "1971", "1991", "1998"] },
+        { q: "Veto पावर किनके पास है?", a: "5 स्थायी सदस्य", options: ["सभी सदस्य", "5 स्थायी सदस्य", "महासचिव", "10 अस्थाई सदस्य"] },
+        { q: "ब्रंटलैंड रिपोर्ट का संबंध किससे है?", a: "सतत विकास", options: ["शिक्षा", "सतत विकास", "हथियार", "जनसंख्या"] },
+        { q: "भारत का परमाणु परीक्षण किन PM के दौर में हुआ?", a: "इंदिरा और वाजपेयी", options: ["नेहरू", "इंदिरा और वाजपेयी", "राजीव गांधी", "शास्त्री"] },
+        { q: "नीति आयोग के पहले वाइस चेयरमैन कौन थे?", a: "अरविंद पनगढ़िया", options: ["मोदी", "अरविंद पनगढ़िया", "अमिताभ कांत", "रघुराम राजन"] },
+        { q: "Amul का हेडक्वार्टर कहाँ है?", a: "आनंद (गुजरात)", options: ["अहमदाबाद", "आनंद (गुजरात)", "मेहसाणा", "राजकोट"] },
+        { q: "सबसे पहले कम्युनिस्ट सरकार किस राज्य में बनी?", a: "केरल", options: ["बंगाल", "केरल", "त्रिपुरा", "बिहार"] }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const q = quizData[currentQuestion];
+        document.getElementById('question').innerText = q.q;
+        document.getElementById('q-num').innerText = (currentQuestion + 1);
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        
+        // Shuffling options visually
+        q.options.forEach(option => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.classList.add('option-btn');
+            btn.onclick = () => selectOption(btn, option);
+            optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('next-btn').style.display = 'none';
+        updateProgress();
+    }
+
+    function selectOption(btn, choice) {
+        const correct = quizData[currentQuestion].a;
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (choice === correct) {
+            btn.classList.add('correct');
+            score++;
+            document.getElementById('score').innerText = score;
+        } else {
+            btn.classList.add('wrong');
+            allBtns.forEach(b => {
+                if (b.innerText === correct) b.classList.add('correct');
+            });
+        }
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function updateProgress() {
+        const progress = (currentQuestion / quizData.length) * 100;
+        document.getElementById('progress-fill').style.width = progress + '%';
+    }
+
+    function showResult() {
+        document.getElementById('quiz-box').style.display = 'none';
+        document.getElementById('header-text').innerText = "Paper Over! ❤️";
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score-circle').innerText = score;
+        
+        const titleBox = document.getElementById('user-title');
+        const feedbackBox = document.getElementById('feedback');
+        const per = (score / quizData.length) * 100;
+        
+        if(per >= 90) {
+            titleBox.innerText = "🏆 Future Collector Sahiba!";
+            feedbackBox.innerText = "Unbelievable! Aap toh mujhse bhi zyada hoshiyar nikli. Itni smart girlfriend hone ka ghamand hai mujhe! Love you, my topper! 😍🥇";
+        } else if(per >= 60) {
+            titleBox.innerText = "📚 Smarty Princess";
+            feedbackBox.innerText = "Very Good! Aapne prove kar diya ki aap sirf sundar hi nahi, dimag-dar bhi ho. Thodi aur mehnat aur aap top kar jaogi! 😘✨";
+        } else {
+            titleBox.innerText = "🤭 Cute Bhullad (Ghajini)";
+            feedbackBox.innerText = "Hehe! Lagta hai padhai ke waqt mere khayalon mein kho gayi thi? Koi nahi, aapki smile ke liye main aapko pass kar deta hoon! ❤️🍭";
+        }
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
